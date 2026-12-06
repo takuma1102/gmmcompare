@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/takuma1102/gmmcompare/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/takuma1102/gmmcompare/actions/workflows/R-CMD-check.yaml)
+[![r-universe](https://takuma1102.r-universe.dev/gmmcompare/badges/version)](https://takuma1102.r-universe.dev/gmmcompare)
 [![pkgdown](https://github.com/takuma1102/gmmcompare/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/takuma1102/gmmcompare/actions/workflows/pkgdown.yaml)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -60,9 +61,19 @@ Use `gmmcompare` when you want to:
 
 ## Installation
 
+From GitHub:
+
 ```r
 # install.packages("pak")
 pak::pak("takuma1102/gmmcompare")
+```
+
+Or from [R-universe](https://takuma1102.r-universe.dev/gmmcompare), built
+automatically from the main branch:
+
+```r
+install.packages("gmmcompare",
+  repos = c("https://takuma1102.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 ## Quick start
