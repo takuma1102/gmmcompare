@@ -1,0 +1,13 @@
+linters: linters_with_defaults(
+    line_length_linter = line_length_linter(120L),
+    # Matrix notation (X, Z, W, V, ...) and the `N` / `T` arguments of sim_dpd().
+    object_name_linter = NULL,
+    T_and_F_symbol_linter = NULL,
+    # Compact numerical code: `a <- x; b <- y`, one-line `if` / `else`,
+    # hanging continuation lines.
+    semicolon_linter = NULL,
+    brace_linter = NULL,
+    indentation_linter = NULL,
+    commented_code_linter = NULL
+  )
+encoding: "UTF-8"

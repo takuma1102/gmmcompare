@@ -1,0 +1,50 @@
+Package: gmmcompare
+Title: Compare GMM and Bias-Corrected Estimators for Dynamic Panel Models
+Version: 0.1.0
+Authors@R:
+    person("Takuma", "Iwasaki", email = "iwasakit@stanford.edu",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0009-0000-8782-4851"))
+Description: A comparison toolkit for linear dynamic panel data models with
+    unit effects. Runs the difference generalized method of moments (GMM)
+    estimator of Arellano and Bond (1991) <doi:10.2307/2297968>, the system
+    GMM estimator of Arellano and Bover (1995)
+    <doi:10.1016/0304-4076(94)01642-D> and Blundell and Bond (1998)
+    <doi:10.1016/S0304-4076(98)00009-8>, their collapsed-instrument variants
+    (Roodman, 2009) <doi:10.1111/j.1468-0084.2008.00542.x>, and the
+    bias-corrected method-of-moments estimator of Breitung, Kripfganz and
+    Hayakawa (2022) <doi:10.1016/j.ecosta.2021.07.001> on the same data, and
+    returns their coefficients, standard errors and specification tests on a
+    single tidy schema with a side-by-side regression table and shared plots.
+    All estimators are implemented natively, including one-step and two-step
+    GMM with the finite-sample correction of Windmeijer (2005)
+    <doi:10.1016/j.jeconom.2004.02.005>, the Hansen and Sargan tests of the
+    overidentifying restrictions and the Arellano-Bond tests for serial
+    correlation. Pooled ordinary least squares and the within estimator are
+    added as reference points, long-run effects are computed by the delta
+    method, and the sensitivity of the GMM estimates to the number of
+    instruments can be traced and plotted. The bias-corrected estimator has so
+    far been available through the 'Stata' command 'xtdpdbc'; to the author's
+    knowledge this is its first implementation in R, and it reproduces the
+    published 'xtdpdbc' output. It is an independent implementation and is not
+    affiliated with or endorsed by the authors of the method.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1)
+Imports:
+    ggplot2 (>= 3.4.0),
+    stats
+Suggests:
+    plm,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.1.5)
+URL: https://github.com/takuma1102/gmmcompare,
+    https://takuma1102.github.io/gmmcompare/
+BugReports: https://github.com/takuma1102/gmmcompare/issues
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

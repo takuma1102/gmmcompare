@@ -1,0 +1,116 @@
+url: https://takuma1102.github.io/gmmcompare/
+
+template:
+  bootstrap: 5
+  # Preview card used when a page is shared (and by some search features).
+  opengraph:
+    image:
+      src: man/figures/compare_forest.png
+      alt: "Forest plot comparing difference GMM, system GMM, collapsed GMM and bias-corrected method-of-moments estimates"
+  bslib:
+    primary: "#08519C"
+    base_font: {google: "Inter"}
+    heading_font: {google: "Inter"}
+    code_font: {google: "JetBrains Mono"}
+
+navbar:
+  type: default
+  structure:
+    left:  [intro, articles, reference, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/gmmcompare.html
+    articles:
+      text: Articles
+      menu:
+        - text: Comparing dynamic panel estimators with gmmcompare
+          href: articles/gmmcompare.html
+        - text: The bias-corrected method of moments in R
+          href: articles/bcmm.html
+        - text: "Validation against plm, xtabond2 and xtdpdbc"
+          href: articles/validation.html
+    reference:
+      text: Reference
+      href: reference/index.html
+    github:
+      icon: fa-github fa-lg
+      href: https://github.com/takuma1102/gmmcompare
+      aria-label: GitHub
+
+home:
+  # Title and description shown in search results for the home page
+  # (instead of the package Title / long Description from DESCRIPTION).
+  title: "Dynamic panel GMM and the bias-corrected method of moments in R"
+  description: >-
+    R package with the first R implementation of the bias-corrected method of
+    moments of Breitung, Kripfganz and Hayakawa (2022), the estimator behind
+    Stata's xtdpdbc. Runs it next to difference GMM, system GMM and collapsed
+    GMM on one panel, with a shared table and shared plots.
+  links:
+    - text: Bias-corrected method of moments (Econometrics and Statistics)
+      href: https://doi.org/10.1016/j.ecosta.2021.07.001
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - gmmcompare
+      - articles/bcmm
+      - articles/validation
+
+reference:
+  - title: "Compare estimators"
+    desc: >
+      Run difference GMM, system GMM, their collapsed-instrument variants and
+      the bias-corrected method of moments on one panel, and put the results
+      in a single tidy schema, one regression table and one figure.
+    contents:
+      - gmm_compare
+      - gmm_table
+      - autoplot.gmm_comparison
+      - long_run
+
+  - title: "Bias-corrected method of moments"
+    desc: >
+      The estimator of Breitung, Kripfganz and Hayakawa (2022), so far
+      available through Stata's xtdpdbc; to our knowledge its first
+      implementation in R.
+    contents:
+      - bcmm
+
+  - title: "Difference and system GMM"
+    desc: >
+      Arellano-Bond and Blundell-Bond estimators with full or collapsed
+      instruments.
+    contents:
+      - dpd_gmm
+
+  - title: "Instrument sensitivity"
+    desc: >
+      Trace GMM estimates, instrument counts and the Hansen test over the
+      maximum instrument lag.
+    contents:
+      - gmm_lag_sensitivity
+      - autoplot.gmm_lag_sensitivity
+
+  - title: "Results from other software"
+    desc: >
+      Coerce external fits to the shared schema and add them to a comparison.
+    contents:
+      - as_gmm_coef
+      - bind_gmm
+
+  - title: "Data helpers"
+    desc: >
+      Simulate dynamic panels with known coefficients, and add within-unit
+      lags.
+    contents:
+      - sim_dpd
+      - panel_lags
+
+  - title: "Package overview"
+    contents:
+      - gmmcompare-package
+      - reexports

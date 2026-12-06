@@ -1,0 +1,300 @@
+---
+title: "Comparing dynamic panel estimators with gmmcompare"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing dynamic panel estimators with gmmcompare}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.2,
+  fig.height = 4,
+  fig.align = "center",
+  out.width = "100%",
+  dpi = 96
+)
+has_plm <- requireNamespace("plm", quietly = TRUE)
+```
+
+## The problem
+
+You have a panel with many units and few periods, and a model in which the
+outcome depends on its own past:
+
+$$
+y_{it} = \alpha\, y_{i,t-1} + x_{it}'\beta + \delta_t + \mu_i + u_{it}.
+$$
+
+With unit effects $\mu_i$ the usual estimators are biased -- pooled OLS
+upwards, the within (fixed-effects) estimator downwards -- so applied work
+turns to difference GMM, system GMM, their collapsed-instrument variants or,
+more recently, the bias-corrected method of moments of Breitung, Kripfganz
+and Hayakawa (2022). These estimators rest on different assumptions and can
+give different answers, and each lives in its own function or program with
+its own data format and output. Comparing them on the *same* data means
+re-specifying the model several times and reconciling the results by hand.
+
+`gmmcompare` does that reconciliation. You pass one long data frame; you get
+back one tidy table, one regression table and one figure.
+
+It also fills a gap. The bias-corrected method of moments has so far been
+available through the authors' Stata command `xtdpdbc`; `bcmm()` is, to our
+knowledge, its first implementation in R, and it reproduces the `xtdpdbc`
+output published by Kripfganz and Breitung (2022). It is used here as one
+estimator among several, but it can just as well be called on its own (see
+[The individual estimators](#the-individual-estimators) below).
+
+```{r setup}
+library(gmmcompare)
+```
+
+## A simulated panel
+
+`sim_dpd()` draws from the model above with a covariate that is correlated
+with the unit effects, so we know the truth.
+
+```{r sim}
+df <- sim_dpd(N = 200, T = 7, rho = 0.6, beta = 1, seed = 1)
+head(df)
+attr(df, "truth")
+```
+
+## One call, one table
+
+```{r compare}
+cmp <- gmm_compare(df, outcome = "y", unit = "id", time = "t",
+                   covariates = "x")
+cmp
+```
+
+By default the comparison runs
+
+- `DGMM`, `DGMM-c`: difference GMM (Arellano and Bond 1991) with the full
+  and the collapsed instrument set;
+- `SGMM`, `SGMM-c`: system GMM (Arellano and Bover 1995; Blundell and Bond
+  1998) with the full and the collapsed instrument set;
+- `BCMM`: the bias-corrected method of moments (Breitung, Kripfganz and
+  Hayakawa 2022);
+- `OLS`, `FE`: pooled OLS and the within estimator, as reference points.
+
+GMM is two-step with Windmeijer-corrected standard errors unless you ask for
+`step = "one"`. Everything is also available in tidy form:
+
+```{r tidy}
+cmp$coef
+cmp$diagnostics[, c("method", "n_obs", "n_instruments", "hansen_p",
+                    "ar1_p", "ar2_p")]
+```
+
+`gmm_table()` returns the side-by-side table as a data frame, ready for
+`knitr::kable()`:
+
+```{r kable}
+knitr::kable(gmm_table(cmp, stars = TRUE), align = "lrrrrrrr")
+```
+
+## One figure
+
+```{r forest}
+autoplot(cmp, truth = attr(df, "truth"))
+```
+
+The shaded band in the panel of the lagged outcome is the range between the
+within and the pooled OLS estimate. Because those two are biased in opposite
+directions, a credible estimate of $\alpha$ should fall inside the band
+(Bond 2002) -- a quick sanity check that needs no further assumptions. The
+dashed line is the true value, which is known here only because the data are
+simulated.
+
+## What the estimators assume
+
+All of the estimators below require serially uncorrelated errors $u_{it}$.
+They differ in what else they need.
+
+| Estimator | Idea | Additional assumptions | Typical weakness |
+| --- | --- | --- | --- |
+| Pooled OLS | levels, ignoring $\mu_i$ | no unit effects | biased upwards in $\alpha$ |
+| Within (FE) | deviations from unit means | strictly exogenous covariates; many periods | Nickell bias of order $1/T$, downwards |
+| Difference GMM | first differences, instrumented by lagged levels | none on the initial observations | weak instruments when the outcome is persistent; many instruments |
+| System GMM | adds the level equation, instrumented by lagged differences | deviations of the initial observations from their long-run level are uncorrelated with $\mu_i$ (mean stationarity) | biased when that fails; even more instruments |
+| Collapsed GMM | one instrument column per lag instead of per lag and period | as the uncollapsed version | less efficient asymptotically, but less finite-sample bias |
+| Bias-corrected MM | corrects the first-order condition of the within estimator | strictly exogenous covariates; error variance constant over time within a unit | not robust to predetermined or endogenous covariates |
+
+So there is no dominant choice: GMM can handle covariates that respond to
+past shocks, while the bias-corrected estimator avoids instruments (and the
+weak- and many-instrument problems that come with them) at the price of
+strict exogeneity.
+
+## Specification tests and instrument counts
+
+```{r diag, fig.height = 3.4}
+autoplot(cmp, type = "diagnostics")
+```
+
+The first panel compares the number of instruments with the number of units;
+the others show the p-values of the Hansen test of the overidentifying
+restrictions and of the Arellano--Bond tests for serial correlation in the
+differenced residuals. First-order correlation is expected by construction;
+second-order correlation would invalidate the instruments (and the bias
+correction). The bias-corrected estimator is exactly identified, so it has
+no instrument count and no Hansen test.
+
+## Long-run effects
+
+The long-run effect of a covariate is $\beta / (1 - \alpha)$. `long_run()`
+computes it, and the persistence $\alpha$ itself, with delta-method standard
+errors. Small differences in $\hat\alpha$ are magnified here.
+
+```{r longrun}
+long_run(cmp)[, c("method", "term", "estimate", "std.error")]
+autoplot(cmp, type = "longrun",
+         truth = c("persistence" = 0.6, "x (long-run)" = 1 / (1 - 0.6)))
+```
+
+## When the estimators disagree
+
+Disagreement is informative, because the estimators fail under different
+conditions.
+
+**Initial conditions.** System GMM needs every unit to start close to its own
+long-run level. With `burn = 0` the simulated units start at zero instead:
+
+```{r init}
+df0 <- sim_dpd(N = 200, T = 7, rho = 0.6, beta = 1, burn = 0, seed = 1)
+cmp0 <- gmm_compare(df0, "y", "id", "t", covariates = "x")
+autoplot(cmp0, truth = attr(df0, "truth"))
+```
+
+Difference GMM and the bias-corrected estimator make no assumption about the
+initial observations and are unaffected; the additional moment conditions of
+system GMM are invalid here.
+
+**Predetermined covariates.** With `feedback != 0` the covariate responds to
+last period's shock, so it is predetermined rather than strictly exogenous.
+Declaring it as such changes the GMM instrument set; the within and
+bias-corrected estimators have no such option, and the comparison says so in
+its notes.
+
+```{r predet}
+df1 <- sim_dpd(N = 200, T = 7, rho = 0.6, beta = 1, feedback = 0.6, seed = 1)
+cmp1 <- gmm_compare(df1, "y", "id", "t", covariates = "x",
+                    predetermined = "x")
+autoplot(cmp1, truth = attr(df1, "truth"))
+cmp1$diagnostics[, c("method", "note")]
+```
+
+## Too many instruments?
+
+The instrument count of the full GMM estimators grows quadratically in the
+number of periods, which overfits the endogenous variables and weakens the
+Hansen test (Roodman 2009). `gmm_lag_sensitivity()` re-estimates the GMM
+variants for a range of maximum instrument lags:
+
+```{r sens, fig.height = 4.6}
+sens <- gmm_lag_sensitivity(df, "y", "id", "t", covariates = "x")
+autoplot(sens)
+```
+
+Estimates that are stable across lag depths, and close to each other, are
+reassuring. `autoplot(sens, x = "instruments")` puts the instrument count on
+the horizontal axis instead.
+
+## Real data: the Arellano--Bond employment equation
+
+```{r ab-note, echo = FALSE, results = "asis", eval = !has_plm}
+cat("*The chunks in this section need the 'plm' package (for the data) and",
+    "were not run when this vignette was built.*\n")
+```
+
+The UK firm panel of Arellano and Bond (1991) ships with the `plm` package.
+A simple employment equation in logs:
+
+```{r ab, eval = has_plm}
+data("EmplUK", package = "plm")
+ab <- transform(EmplUK, n = log(emp), w = log(wage), k = log(capital))
+cmp_ab <- gmm_compare(ab, "n", "firm", "year", covariates = c("w", "k"))
+cmp_ab
+```
+
+```{r ab-plot, eval = has_plm}
+autoplot(cmp_ab)
+```
+
+Here the estimators disagree substantially about the persistence of
+employment, and the uncollapsed difference GMM estimate falls outside the
+band spanned by the within and OLS estimates -- the kind of pattern this
+package is meant to surface.
+
+Results obtained elsewhere can be added to the same table and figure with
+`bind_gmm()`. For example, a `plm::pgmm()` fit of the collapsed difference
+GMM model (which the native engine reproduces exactly):
+
+```{r ab-bind, eval = has_plm}
+library(plm)
+z <- pgmm(n ~ lag(n, 1) + w + k | lag(n, 2:99), data = ab,
+          index = c("firm", "year"), effect = "twoways",
+          model = "twosteps", collapse = TRUE)
+both <- bind_gmm(cmp_ab, "plm::pgmm" = z)
+gmm_table(both)[, c("term", "DGMM-c", "plm::pgmm")]
+```
+
+## The individual estimators
+
+`gmm_compare()` is a thin layer over two estimators that can also be called
+directly and give more detail.
+
+`bcmm()` is the bias-corrected method of moments. It starts from the within
+estimator and solves the bias-corrected moment equations, so the within
+estimate it corrects is kept alongside the result:
+
+```{r single-bcmm}
+fit <- bcmm(df, "y", "id", "t", covariates = "x")
+fit
+c(within = fit$details$fe[["L1.y"]], corrected = coef(fit)[["L1.y"]])
+```
+
+Users of `xtdpdbc` will find the corresponding Stata options in `?bcmm`.
+
+`dpd_gmm()` is difference or system GMM, and also reports the instrument
+blocks:
+
+```{r single-gmm}
+dpd_gmm(df, "y", "id", "t", covariates = "x",
+        transformation = "system", collapse = TRUE)
+```
+
+See `?bcmm` and `?dpd_gmm` for the exact moment conditions, the treatment of
+unbalanced panels and the options (`maxlag`, `step`, `iv_level`, ...).
+
+## References
+
+Arellano, M. and Bond, S. (1991). Some tests of specification for panel data:
+Monte Carlo evidence and an application to employment equations. *Review of
+Economic Studies*, 58(2), 277--297.
+
+Arellano, M. and Bover, O. (1995). Another look at the instrumental variable
+estimation of error-components models. *Journal of Econometrics*, 68(1),
+29--51.
+
+Blundell, R. and Bond, S. (1998). Initial conditions and moment restrictions
+in dynamic panel data models. *Journal of Econometrics*, 87(1), 115--143.
+
+Bond, S. R. (2002). Dynamic panel data models: a guide to micro data methods
+and practice. *Portuguese Economic Journal*, 1(2), 141--162.
+
+Breitung, J., Kripfganz, S. and Hayakawa, K. (2022). Bias-corrected method of
+moments estimators for dynamic panel data models. *Econometrics and
+Statistics*, 24, 116--132.
+
+Kripfganz, S. and Breitung, J. (2022). Bias-corrected estimation of linear
+dynamic panel data models. *Proceedings of the 2022 London Stata Conference*.
+
+Roodman, D. (2009). A note on the theme of too many instruments. *Oxford
+Bulletin of Economics and Statistics*, 71(1), 135--158.
+
+Windmeijer, F. (2005). A finite sample correction for the variance of linear
+efficient two-step GMM estimators. *Journal of Econometrics*, 126(1), 25--51.

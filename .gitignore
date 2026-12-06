@@ -1,0 +1,44 @@
+# --- R / RStudio session files ---
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# --- R build / check artifacts ---
+*.Rcheck/
+*.tar.gz
+*.tgz
+*.zip
+..Rcheck/
+/gmmcompare.Rcheck/
+
+# --- caches / temp ---
+*.rds
+*.RDS
+.Rapp.history
+
+# --- OS clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- editor ---
+.vscode/
+*.swp
+*~
+
+# --- private / non-public material ---
+dev/
+
+# --- patches (local only, never commit) ---
+*.patch
+*.diff
+
+# --- vignette build products ---
+inst/doc/
+/doc/
+/Meta/
+
+# --- pkgdown site (built by CI into the gh-pages branch) ---
+docs/

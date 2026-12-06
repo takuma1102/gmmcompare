@@ -1,0 +1,46 @@
+citHeader("To cite gmmcompare, please cite the package and the papers behind the estimators you use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "gmmcompare: Compare GMM and Bias-Corrected Estimators for Dynamic Panel Models",
+  author   = person("Takuma", "Iwasaki"),
+  year     = "2026",
+  note     = paste0("R package version ", meta$Version),
+  url      = "https://github.com/takuma1102/gmmcompare"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Bias-corrected method of moments estimators for dynamic panel data models",
+  author  = c(person("Jörg", "Breitung"), person("Sebastian", "Kripfganz"),
+              person("Kazuhiko", "Hayakawa")),
+  journal = "Econometrics and Statistics",
+  year    = "2022",
+  volume  = "24",
+  pages   = "116--132",
+  doi     = "10.1016/j.ecosta.2021.07.001"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Some tests of specification for panel data: Monte Carlo evidence and an application to employment equations",
+  author  = c(person("Manuel", "Arellano"), person("Stephen", "Bond")),
+  journal = "Review of Economic Studies",
+  year    = "1991",
+  volume  = "58",
+  number  = "2",
+  pages   = "277--297",
+  doi     = "10.2307/2297968"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Initial conditions and moment restrictions in dynamic panel data models",
+  author  = c(person("Richard", "Blundell"), person("Stephen", "Bond")),
+  journal = "Journal of Econometrics",
+  year    = "1998",
+  volume  = "87",
+  number  = "1",
+  pages   = "115--143",
+  doi     = "10.1016/S0304-4076(98)00009-8"
+)
