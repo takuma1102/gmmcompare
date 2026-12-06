@@ -98,14 +98,19 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>From GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"takuma1102/gmmcompare"</span><span class="op">)</span></span></code></pre></div>
+<p>Or from <a href="https://takuma1102.r-universe.dev/gmmcompare" class="external-link">R-universe</a>, built automatically from the main branch:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"gmmcompare"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://takuma1102.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/takuma1102/gmmcompare" class="external-link">gmmcompare</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># A simulated panel with known coefficients (0.6 on the lagged outcome, 1 on x).</span></span>
@@ -138,7 +143,7 @@ Instruments                          21       11       28       14
 Hansen J (p)                      0.320    0.476    0.519    0.603
 AR(1) (p)                         0.000    0.000    0.000    0.000    0.000
 AR(2) (p)                         0.797    0.782    0.902    0.932    0.881</code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cmp</span><span class="op">$</span><span class="va">coef</span>          <span class="co"># tidy coefficient table, one row per method and term</span></span>
 <span><span class="va">cmp</span><span class="op">$</span><span class="va">diagnostics</span>   <span class="co"># observations, instruments, Hansen / Sargan / AR tests per method</span></span>
 <span><span class="fu"><a href="reference/gmm_table.html">gmm_table</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span>    <span class="co"># the side-by-side table above as a data frame (e.g. for knitr::kable())</span></span>
@@ -151,7 +156,7 @@ AR(2) (p)                         0.797    0.782    0.902    0.932    0.881</cod
 <h2 id="the-bias-corrected-method-of-moments-in-r">The bias-corrected method of moments in R<a class="anchor" aria-label="anchor" href="#the-bias-corrected-method-of-moments-in-r"></a>
 </h2>
 <p><code><a href="reference/bcmm.html">bcmm()</a></code> can be used on its own. The within estimator of a dynamic panel model is biased downwards when the number of periods is small (the Nickell bias). The bias-corrected method of moments removes that bias from the estimating equation itself. It needs no instruments, so the weak- and many-instrument problems of GMM do not arise, and it makes no assumption on the initial observations. In return it requires strictly exogenous covariates. When that requirement holds, the Monte Carlo experiments of Breitung, Kripfganz &amp; Hayakawa (2022) find it more efficient than the popular GMM estimators, with correctly sized tests.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bcmm.html">bcmm</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"y"</span>, <span class="st">"id"</span>, <span class="st">"t"</span>, covariates <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span></code></pre></div>
 <pre><code>Bias-corrected method of moments (fixed effects)
@@ -162,7 +167,7 @@ AR(2) (p)                         0.797    0.782    0.902    0.932    0.881</cod
     x   0.9872    0.0296   33.4076  0.0000   0.9293    1.0451
 
 Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</code></pre>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the within estimate it corrects (true value: 0.6)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>within <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">details</span><span class="op">$</span><span class="va">fe</span><span class="op">[[</span><span class="st">"L1.y"</span><span class="op">]</span><span class="op">]</span>, corrected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"L1.y"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    within corrected</span></span>
@@ -356,14 +361,14 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <div class="section level2">
 <h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">cmp</span>, type <span class="op">=</span> <span class="st">"diagnostics"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/diagnostics.png" alt="Instrument counts and specification-test p-values by estimator"></p>
 </div>
 <div class="section level2">
 <h2 id="long-run-effects">Long-run effects<a class="anchor" aria-label="anchor" href="#long-run-effects"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/long_run.html">long_run</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span>                      <span class="co"># persistence and long-run effects, delta-method SEs</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">cmp</span>, type <span class="op">=</span> <span class="st">"longrun"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/long_run.png" alt="Persistence and long-run effects by estimator"></p>
@@ -372,7 +377,7 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <h2 id="sensitivity-to-the-instrument-count">Sensitivity to the instrument count<a class="anchor" aria-label="anchor" href="#sensitivity-to-the-instrument-count"></a>
 </h2>
 <p>GMM estimates that move with the number of instruments are a warning sign of instrument proliferation. <code><a href="reference/gmm_lag_sensitivity.html">gmm_lag_sensitivity()</a></code> re-estimates the GMM variants over a range of maximum instrument lags, with the bias-corrected estimate as a reference line.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gmm_lag_sensitivity.html">gmm_lag_sensitivity</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"y"</span>, <span class="st">"id"</span>, <span class="st">"t"</span>, covariates <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">sens</span><span class="op">)</span>                      <span class="co"># or autoplot(sens, x = "instruments")</span></span></code></pre></div>
 <p><img src="reference/figures/lag_sensitivity.png" alt="GMM estimates over the maximum instrument lag"></p>
@@ -381,7 +386,7 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <h2 id="when-the-estimators-disagree">When the estimators disagree<a class="anchor" aria-label="anchor" href="#when-the-estimators-disagree"></a>
 </h2>
 <p>The estimators rest on different assumptions, so a disagreement between them is informative. System GMM, for example, requires the initial observations to be close to each unit’s long-run level. When they are not (<code>sim_dpd(burn = 0)</code>), system GMM is biased while difference GMM and the bias-corrected estimator are not:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df0</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/sim_dpd.html">sim_dpd</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fl">200</span>, T <span class="op">=</span> <span class="fl">7</span>, rho <span class="op">=</span> <span class="fl">0.6</span>, beta <span class="op">=</span> <span class="fl">1</span>, burn <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">cmp0</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gmm_compare.html">gmm_compare</a></span><span class="op">(</span><span class="va">df0</span>, <span class="st">"y"</span>, <span class="st">"id"</span>, <span class="st">"t"</span>, covariates <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">cmp0</span>, truth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df0</span>, <span class="st">"truth"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -434,7 +439,7 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <div class="section level2">
 <h2 id="more-details">More details<a class="anchor" aria-label="anchor" href="#more-details"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">?</span><span class="va">gmm_compare</span></span>
 <span><span class="op">?</span><span class="va">dpd_gmm</span></span>
 <span><span class="op">?</span><span class="va">bcmm</span></span>
@@ -459,7 +464,7 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <li>Roodman, D. (2009). A note on the theme of too many instruments. <em>Oxford Bulletin of Economics and Statistics</em>, 71(1), 135–158. <a href="https://doi.org/10.1111/j.1468-0084.2008.00542.x" class="external-link">doi:10.1111/j.1468-0084.2008.00542.x</a>.</li>
 <li>Windmeijer, F. (2005). A finite sample correction for the variance of linear efficient two-step GMM estimators. <em>Journal of Econometrics</em>, 126(1), 25–51. <a href="https://doi.org/10.1016/j.jeconom.2004.02.005" class="external-link">doi:10.1016/j.jeconom.2004.02.005</a>.</li>
 </ul>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"gmmcompare"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -506,6 +511,7 @@ Serial correlation: AR(1) z = -8.232, p = 0.000 | AR(2) z = -0.150, p = 0.881</c
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/takuma1102/gmmcompare/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/takuma1102/gmmcompare/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://takuma1102.r-universe.dev/gmmcompare" class="external-link"><img src="https://takuma1102.r-universe.dev/gmmcompare/badges/version" alt="r-universe"></a></li>
 <li><a href="https://github.com/takuma1102/gmmcompare/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/takuma1102/gmmcompare/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></li>

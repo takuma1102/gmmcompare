@@ -64,10 +64,21 @@ Use `gmmcompare` when you want to:
 
 ## Installation
 
+From GitHub:
+
 ``` r
 
 # install.packages("pak")
 pak::pak("takuma1102/gmmcompare")
+```
+
+Or from [R-universe](https://takuma1102.r-universe.dev/gmmcompare),
+built automatically from the main branch:
+
+``` r
+
+install.packages("gmmcompare",
+  repos = c("https://takuma1102.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 ## Quick start
